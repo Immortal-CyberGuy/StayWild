@@ -28,6 +28,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/properties", require("./routes/propertyRoutes"));
 app.use("/api/bookings", require("./routes/bookingRoutes"));
+app.use("/api/polls", require("./routes/pollRoutes"));
 app.use("/api/payments", require("./routes/paymentRoutes"));
 app.get("/", (req, res) => res.send("Staywild API"));
 app.use(require("./middleware/errorHandler"));
@@ -52,6 +53,7 @@ async function start() {
     require("./models/Booking").init(),
     require("./models/Message").init(),
     require("./models/MailJob").init(),
+    require("./models/Poll").init(),
   ]);
   const port = Number(process.env.PORT || 5000);
   const server = app.listen(port, () =>

@@ -1,6 +1,12 @@
 # Staywild codebase and readiness baseline
 
-## Current feature release
+## Group planning and check-in coordination
+
+Guests can start a group poll from a comparison, share an arrival window for their reservation, and see when the host has marked the stay ready. Hosts have a cross-listing daily board for arrivals and departures. These workflows reuse the existing accounts, database and reservation transactions. Each account has one vote per poll, and changing the check-in date invalidates the guest’s previous arrival window and the host's ready status. [Feature entry points](README.md#guest-and-host-workflows) · [Poll API](backend/routes/pollRoutes.js) · [Reservation API](backend/controllers/stayTools.js)
+
+The backend regression suite covers concurrent votes, changing votes, closing a poll, same-day turnovers across multiple listings, host privacy and stale arrival updates after a reservation moves. The live browser workflow exercises a guest sharing an arrival window, a host marking the stay ready, two accounts voting and a signed-out traveller viewing the final tally. [Database and HTTP tests](backend/tests/features.integration.test.js) · [Browser regression](frontend/tests/stay-tools.spec.cjs)
+
+## First feature release
 
 The baseline published at `b7d5e6f` records the repaired reservation product. The subsequent release adds all ten guest and host workflows. The [current feature matrix and startup instructions](README.md) give their entry points, data requirements and provider configuration. The audit and repair record below remain historical.
 

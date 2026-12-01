@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { useStore, readLocal } from "../store";
 import { stays, destinations, photo, locationLabel, money } from "../data";
 import PropertyCard from "../components/PropertyCard";
+import { MyPolls } from "./GroupPoll";
 import { ShortlistPicker } from "./Compare";
 import API from "../api";
 import Icon from "../components/Icon";
@@ -44,6 +45,7 @@ export function Wishlist() {
       <h1>Your wishlist</h1>
       <p className="page-intro">Stays saved on this device.</p>
       <ShortlistPicker list={list} />
+      <MyPolls />
       {list.length > 0 && (
         <div className="stay-grid">
           {list.map((p) => (
@@ -636,6 +638,12 @@ export function Legal({ terms = false }) {
               arrival guide you download stays on your device. When reservation
               email is enabled, the mail provider receives the recipient address
               and reservation details.
+            </p>
+            <p>
+              Anyone with a group poll link can view its choices and vote
+              totals. The app keeps each account’s vote private. The guest and
+              host can see the expected arrival window and check-in readiness
+              for their reservation.
             </p>
             <h2>External images</h2>
             <p>

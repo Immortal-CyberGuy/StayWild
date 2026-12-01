@@ -16,6 +16,11 @@ const bookingSchema = new mongoose.Schema({
     enum: ["confirmed", "cancelled"],
     default: "confirmed",
   },
+  arrivalWindow: new mongoose.Schema(
+    { from: String, until: String },
+    { _id: false },
+  ),
+  checkInReady: { type: Boolean, default: false },
   change: new mongoose.Schema({
     startDate: Date,
     endDate: Date,
@@ -33,6 +38,7 @@ const bookingSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now },
 });
 
+bookingSchema.index({ property: 1, startDate: 1 });
 bookingSchema.index({ property: 1, endDate: 1, startDate: 1 });
 bookingSchema.index({ guest: 1, startDate: 1 });
 

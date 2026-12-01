@@ -13,6 +13,7 @@ const Booking = require("../models/Booking");
     await connectDB(process.env.MONGODB_URI || process.env.MONGO_URI);
     await require("../models/MailJob").deleteMany();
     await require("../models/Message").deleteMany();
+    await require("../models/Poll").deleteMany();
     await Booking.deleteMany();
     await User.deleteMany();
     await Property.deleteMany();

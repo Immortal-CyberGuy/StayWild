@@ -11,6 +11,7 @@ import {
   nightsBetween,
   tripPeriod,
 } from "../utils/stayDates";
+import ArrivalTiming from "../components/ArrivalTiming";
 import ArrivalGuide from "../components/ArrivalGuide";
 import Conversation from "../components/Conversation";
 function ChangePanel({ trip: b, onUpdate }) {
@@ -254,6 +255,11 @@ export default function Reservation() {
         </button>
       </small>
       <div className="workspace-form" key={id + b.role}>
+        <ArrivalTiming
+          key={id + ":" + b.startDate + ":" + JSON.stringify(b.arrivalWindow)}
+          trip={b}
+          onUpdate={reload}
+        />
         {b.arrival && <ArrivalGuide trip={b} />}
         <ChangePanel
           key={b.startDate + b.endDate + b.guests}

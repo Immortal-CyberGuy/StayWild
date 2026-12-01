@@ -53,6 +53,11 @@ Protected API endpoints expect an `Authorization: Bearer <token>` header. Authen
 | Messaging | Either participant → Open reservation → Reservation messages | Only the guest and listing owner have access. The thread refreshes every five seconds while open and supports loading earlier messages. |
 | Guest-written reviews | Your trips → Past → Open reservation | The guest can publish one rating and written review after checkout. The listing shows the average, count and latest 50 verified reviews with first names. |
 | Host calendar | Host dashboard → Manage listing & calendar → Calendar | View each month’s reservations, block nights with a private note, or reopen dates. Checkout and reopen dates are exclusive. |
+| Group polls | Compare two or three live stays → Start a group poll | Share a poll that keeps the shortlist, dates and party size together. Anyone with the link can see the totals. Each signed-in traveller gets one changeable vote. The organizer can close voting and find their recent polls in Your wishlist. |
+| Arrival windows | Your trips → Open reservation → Check-in coordination | Guests can share or clear an expected arrival window for check-in day in India time. The host sees it on the reservation and daily board. A change of check-in date clears the old window. |
+| Daily host board | Host dashboard → Arrivals and departures | See arrivals and departures across your listings for a selected date. Mark a reservation ready for check-in or clear that status. The guest can see readiness on their reservation. A change of check-in date or party size clears readiness. |
+
+These features use the existing MongoDB and account setup.
 
 ## Email setup
 
@@ -79,4 +84,4 @@ Each integration suite creates a randomly named database and removes it after th
 
 ## Development seed
 
-`npm run seed` in `backend` requires `ALLOW_DESTRUCTIVE_SEED=true`. On the configured database it deletes **all bookings, users, properties, messages and queued emails**, then creates a host, a guest and one Mumbai listing. Use a disposable development database. The seeded logins are `host@example.com` / `HostPass123` and `guest@example.com` / `GuestPass123`.
+`npm run seed` in `backend` requires `ALLOW_DESTRUCTIVE_SEED=true`. On the configured database it deletes **all bookings, users, properties, messages, group polls and queued emails**, then creates a host, a guest and one Mumbai listing. Use a disposable development database. The seeded logins are `host@example.com` / `HostPass123` and `guest@example.com` / `GuestPass123`.

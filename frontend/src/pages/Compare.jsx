@@ -11,6 +11,8 @@ import {
 } from "../utils/stayDates";
 import { useResource } from "../utils/useResource";
 import { facts, factValue } from "../components/StayFacts";
+import { StartPoll } from "./GroupPoll";
+import ShareLink from "../components/ShareLink";
 import { sampleAvailability } from "../components/AvailableDates";
 export function ShortlistPicker({ list }) {
   const [ids, setIds] = useState([]);
@@ -141,22 +143,12 @@ export default function Compare() {
     plan = readPlan(params),
     ids = [
       ...new Set((params.get("stays") || "").split(",").filter(Boolean)),
-    ].slice(0, 3),
-    [copied, setCopied] = useState("");
+    ].slice(0, 3);
   function update(key, value) {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
     else next.delete(key);
     setParams(next, { replace: true });
-    setCopied("");
-  }
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied("Link copied.");
-    } catch {
-      setCopied("Copy the address below.");
-    }
   }
   return (
     <div className="content page">
@@ -199,22 +191,10 @@ export default function Compare() {
                 />
               </label>
             </div>
-            <button className="button outline" onClick={copy}>
-              Copy shortlist link
-            </button>
-            {copied && (
-              <div role="status">
-                {copied}
-                {copied.startsWith("Copy") && (
-                  <input
-                    aria-label="Shareable shortlist link"
-                    value={window.location.href}
-                    readOnly
-                    onFocus={(e) => e.target.select()}
-                  />
-                )}
-              </div>
-            )}
+            <div className="work-actions">
+              <ShareLink label="Copy shortlist link" />
+              <StartPoll ids={ids} plan={plan} />
+            </div>
           </div>
           <div className="comparison-grid">
             {ids.map((id) => (

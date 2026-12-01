@@ -1,4 +1,5 @@
 const Booking = require("../models/Booking");
+const Property = require("../models/Property");
 const Message = require("../models/Message");
 const { id, route, text } = require("./listingTools");
 const { withPropertyInventory, problem } = require("../utils/inventory");
@@ -33,14 +34,12 @@ exports.details = route(async (req, res) => {
           ...p.toObject().arrival,
         }
       : null;
-  res
-    .set("Cache-Control", "no-store")
-    .json({
-      ...b.toObject(),
-      property: p ? publicListing(p) : null,
-      role,
-      arrival: guide,
-    });
+  res.set("Cache-Control", "no-store").json({
+    ...b.toObject(),
+    property: p ? publicListing(p) : null,
+    role,
+    arrival: guide,
+  });
 });
 exports.messages = route(async (req, res) => {
   const { booking } = await participant(req);
@@ -68,14 +67,12 @@ exports.send = route(async (req, res) => {
     author: req.user._id,
     text: text(req.body.text, 2000, true),
   });
-  res
-    .status(201)
-    .json({
-      _id: m._id,
-      text: m.text,
-      createdAt: m.createdAt,
-      author: role === "guest" ? "Guest" : "Host",
-    });
+  res.status(201).json({
+    _id: m._id,
+    text: m.text,
+    createdAt: m.createdAt,
+    author: role === "guest" ? "Guest" : "Host",
+  });
 });
 async function locked(req, action) {
   const key = await Booking.findById(id(req.params.id)).select("property");
@@ -92,6 +89,104 @@ async function locked(req, action) {
     return action(b, p, session, role);
   });
 }
+function checkArrivalDate(b, expected) {
+  if (
+    b.status === "cancelled" ||
+    iso(b.startDate) < todayInIndia() ||
+    iso(b.startDate) !== expected
+  )
+    throw problem(
+      409,
+      "Check-in has passed or the reservation changed. Refresh the reservation.",
+    );
+}
+exports.arrivalWindow = route(async (req, res) => {
+  const { window, checkInDate } = req.body;
+  const clock = (value) =>
+    typeof value === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+  if (
+    window !== null &&
+    (!window ||
+      !clock(window.from) ||
+      !clock(window.until) ||
+      window.from >= window.until)
+  )
+    throw problem(400, "Choose a start and a later end time on check-in day.");
+  const saved = await locked(req, async (b, p, session, role) => {
+    if (role !== "guest")
+      throw problem(
+        403,
+        "Only the booking guest can change their arrival window.",
+      );
+    checkArrivalDate(b, checkInDate);
+    b.arrivalWindow = window
+      ? { from: window.from, until: window.until }
+      : undefined;
+    await b.save({ session });
+    return b.arrivalWindow || null;
+  });
+  res.json({ window: saved });
+});
+exports.readiness = route(async (req, res) => {
+  const { ready, checkInDate } = req.body;
+  if (typeof ready !== "boolean")
+    throw problem(400, "Choose a readiness status.");
+  const saved = await locked(req, async (b, p, session, role) => {
+    if (role !== "host")
+      throw problem(403, "Only the listing host can mark a stay ready.");
+    checkArrivalDate(b, checkInDate);
+    b.checkInReady = ready;
+    await b.save({ session });
+    return ready;
+  });
+  res.json({ ready: saved });
+});
+exports.hostDay = route(async (req, res) => {
+  if (!req.user.isHost) throw problem(403, "A host account is required.");
+  const day = req.query.date ?? todayInIndia(),
+    date = parseDate(day);
+  if (!date) throw problem(400, "Choose a valid calendar date.");
+  const properties = await Property.find({ host: req.user._id })
+    .select("title")
+    .lean();
+  const titles = new Map(properties.map((p) => [String(p._id), p.title]));
+  const rows = await Booking.find({
+    property: { $in: properties.map((p) => p._id) },
+    status: { $ne: "cancelled" },
+    $or: [{ startDate: date }, { endDate: date }],
+  })
+    .select(
+      "property guest startDate endDate guests arrivalWindow checkInReady",
+    )
+    .populate("guest", "name")
+    .lean();
+  const arrivals = [],
+    departures = [];
+  for (const b of rows) {
+    const item = {
+      id: b._id,
+      title: titles.get(String(b.property)),
+      guestName: b.guest?.name || "Guest",
+      guests: b.guests || 1,
+    };
+    if (iso(b.startDate) === day)
+      arrivals.push({
+        ...item,
+        window: b.arrivalWindow || null,
+        ready: Boolean(b.checkInReady),
+      });
+    if (iso(b.endDate) === day) departures.push(item);
+  }
+  arrivals.sort(
+    (a, b) =>
+      (a.window?.from || "99").localeCompare(b.window?.from || "99") ||
+      a.title.localeCompare(b.title),
+  );
+  departures.sort((a, b) => a.title.localeCompare(b.title));
+  res
+    .set("Cache-Control", "no-store")
+    .json({ date: day, arrivals, departures });
+});
 function changeable(b) {
   if (b.status === "cancelled" || iso(b.startDate) <= todayInIndia())
     throw problem(409, "Changes close when check-in day starts.");
@@ -165,6 +260,11 @@ exports.decide = route(async (req, res) => {
         session,
         b._id,
       );
+      if (+b.startDate !== +c.startDate) {
+        b.arrivalWindow = undefined;
+        b.checkInReady = false;
+      }
+      if (b.guests !== c.guests) b.checkInReady = false;
       Object.assign(b, {
         startDate: c.startDate,
         endDate: c.endDate,
@@ -212,6 +312,8 @@ exports.cancel = async (req) => {
         "Cancellation closes at the start of check-in day (India time).",
       );
     b.status = "cancelled";
+    b.arrivalWindow = undefined;
+    b.checkInReady = false;
     if (b.change?.status === "pending") b.change.status = "withdrawn";
     await b.save({ session });
     await scheduleMail(b, p, "cancellation", session);

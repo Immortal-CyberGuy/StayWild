@@ -260,6 +260,99 @@ test(
         },
       );
       await t.test(
+        "arrival coordination is scoped to the stay and the host's daily board",
+        async () => {
+          const date = dates.startDate;
+          const eta = {
+              checkInDate: date,
+              window: { from: "15:00", until: "16:30" },
+            },
+            ready = { checkInDate: date, ready: true };
+          const arrival = booking + "/arrival-window",
+            readiness = booking + "/readiness",
+            day = "/bookings/host/day?date=" + date;
+          await call("PUT", arrival, host, eta, 403);
+          await call("PUT", arrival, other, eta, 404);
+          await call(
+            "PUT",
+            arrival,
+            guest,
+            { ...eta, window: { from: "25:00", until: "27:00" } },
+            400,
+          );
+          await call(
+            "PUT",
+            arrival,
+            guest,
+            { ...eta, window: { from: "16:00", until: "15:00" } },
+            400,
+          );
+          await call("PUT", arrival, guest, eta);
+          await call("PUT", arrival, guest, { ...eta, window: null });
+          assert.equal(
+            (await call("GET", booking, guest)).arrivalWindow,
+            undefined,
+          );
+          await call("PUT", arrival, guest, eta);
+          await call("PUT", readiness, guest, ready, 403);
+          await call("PUT", readiness, host, ready);
+          const foreign = await person("AnotherHost", true);
+          assert.deepEqual((await call("GET", day, foreign)).arrivals, []);
+          await call("GET", day, guest, undefined, 403);
+          await call(
+            "GET",
+            "/bookings/host/day?date=2099-02-30",
+            host,
+            undefined,
+            400,
+          );
+          const adjacent = await Booking.create({
+            property: p.id,
+            guest: other.id,
+            startDate: new Date("2099-06-03"),
+            endDate: new Date(date),
+            guests: 1,
+            totalPrice: 2000,
+          });
+          const secondListing = await Property.create({
+            host: host.id,
+            title: "Hill annex",
+            pricePerNight: 1000,
+          });
+          const foreignListing = await Property.create({
+            host: foreign.id,
+            title: "Other host’s listing",
+            pricePerNight: 1000,
+          });
+          const insertArrival = (property) =>
+            Booking.create({
+              property,
+              guest: other.id,
+              startDate: new Date(date),
+              endDate: new Date(dates.endDate),
+              totalPrice: 2000,
+            });
+          const [secondArrival, foreignArrival] = await Promise.all([
+            insertArrival(secondListing.id),
+            insertArrival(foreignListing.id),
+          ]);
+          assert.deepEqual(
+            (await call("GET", day, foreign)).arrivals.map((row) => row.id),
+            [foreignArrival.id],
+          );
+          const board = await call("GET", day, host);
+          assert.deepEqual(
+            board.arrivals.map((row) => row.id),
+            [b._id, secondArrival.id],
+          );
+          assert.equal(board.arrivals[0].id, b._id);
+          assert.equal(board.arrivals[0].ready, true);
+          assert.deepEqual(board.arrivals[0].window, eta.window);
+          assert.equal(board.departures[0].id, adjacent.id);
+          assert.equal((await call("GET", booking, guest)).checkInReady, true);
+        },
+      );
+      await t.test(
         "requests preserve the original, recheck blocks, and honor the accepted quote",
         async () => {
           await call("PATCH", prop, host, { pricePerNight: 3000 });
@@ -310,6 +403,22 @@ test(
           await decision("accepted");
           await decision("accepted", host, 409);
           const revised = await call("GET", booking, guest);
+          assert.equal(revised.arrivalWindow, undefined);
+          assert.equal(revised.checkInReady, false);
+          await call(
+            "PUT",
+            booking + "/arrival-window",
+            guest,
+            { checkInDate: dates.startDate, window: null },
+            409,
+          );
+          await call(
+            "PUT",
+            booking + "/readiness",
+            host,
+            { checkInDate: dates.startDate, ready: true },
+            409,
+          );
           assert.equal(revised.totalPrice, 9000);
           assert.equal(revised.guests, 3);
           assert.equal(revised.endDate.slice(0, 10), proposed.endDate);
@@ -321,9 +430,80 @@ test(
           await call("PATCH", booking + "/cancel", guest);
           await call("PATCH", booking + "/cancel", guest);
           assert.equal((await call("GET", booking, guest)).arrival, null);
+          assert.deepEqual(
+            (
+              await call(
+                "GET",
+                "/bookings/host/day?date=" + proposed.startDate,
+                host,
+              )
+            ).arrivals,
+            [],
+          );
+          await call(
+            "PUT",
+            booking + "/readiness",
+            host,
+            { checkInDate: proposed.startDate, ready: true },
+            409,
+          );
           assert.equal(await MailJob.countDocuments({ booking: b._id }), 1);
           await deliverOne(capture);
           assert.equal(delivered.at(-1).mail.to, "host@example.test");
+        },
+      );
+      await t.test(
+        "group polls keep one vote per account, private ballots and immutable final results",
+        async () => {
+          const second = await Property.create({
+            title: "Garden room",
+            host: host.id,
+            pricePerNight: 1200,
+          });
+          const options = { properties: [p.id, second.id], ...dates };
+          await call("POST", "/polls", null, options, 401);
+          await call(
+            "POST",
+            "/polls",
+            guest,
+            { ...options, properties: [p.id, p.id] },
+            400,
+          );
+          const created = await call("POST", "/polls", guest, options, 201),
+            path = "/polls/" + created.code;
+          assert.equal(created.organizer, true);
+          assert.equal(created.startDate, dates.startDate);
+          await call("PUT", path + "/vote", null, { property: p.id }, 401);
+          await call("PUT", path + "/vote", guest, { property: other.id }, 409);
+          const vote = (who, property) =>
+            call("PUT", path + "/vote", who, { property });
+          await Promise.all([
+            vote(host, p.id),
+            vote(other, second.id),
+            vote(guest, p.id),
+          ]);
+          await vote(guest, second.id);
+          await vote(guest, second.id);
+          const publicView = await call("GET", path);
+          assert.deepEqual(
+            publicView.choices.map((c) => c.count),
+            [1, 2],
+          );
+          assert.equal(publicView.mine, null);
+          assert.equal(publicView.organizer, false);
+          assert.equal(publicView.votes, undefined);
+          assert.equal(publicView.owner, undefined);
+          assert.equal((await call("GET", path, guest)).mine, second.id);
+          assert.equal(
+            (await call("GET", "/polls/mine", guest))[0].code,
+            created.code,
+          );
+          assert.deepEqual(await call("GET", "/polls/mine", other), []);
+          await call("PUT", path + "/close", other, {}, 404);
+          await call("PUT", path + "/close", guest, {});
+          await call("PUT", path + "/close", guest, {});
+          await call("PUT", path + "/vote", guest, { property: p.id }, 409);
+          assert.equal((await call("GET", path)).closed, true);
         },
       );
       await t.test(

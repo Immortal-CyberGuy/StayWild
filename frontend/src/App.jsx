@@ -1,6 +1,8 @@
 import React, { useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { StoreProvider } from "./store";
+import HostDay from "./pages/HostDay";
+import GroupPoll from "./pages/GroupPoll";
 import ManageStay from "./pages/ManageStay";
 import Reservation from "./pages/Reservation";
 import Compare from "./pages/Compare";
@@ -63,6 +65,8 @@ export default function App() {
           <Route path="/trips" element={<Dashboard />} />
           <Route path="/hosting/:id" element={<ManageStay />} />
           <Route path="/trips/:id" element={<Reservation />} />
+          <Route path="/hosting/day" element={<HostDay />} />
+          <Route path="/polls/:code" element={<GroupPoll />} />
           <Route path="/compare" element={<Compare />} />
           <Route path="/hosting" element={<Hosting />} />
           <Route path="/create-property" element={<CreateProperty />} />

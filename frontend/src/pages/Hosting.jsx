@@ -193,9 +193,14 @@ export default function Hosting() {
           <h1>Host dashboard</h1>
           <p>Your listings and guest reservations.</p>
         </div>
-        <Link to="/create-property" className="button">
-          Publish a stay
-        </Link>
+        <div className="work-actions">
+          <Link to="/hosting/day" className="button outline">
+            Arrivals and departures
+          </Link>
+          <Link to="/create-property" className="button">
+            Publish a stay
+          </Link>
+        </div>
       </div>
       {error ? (
         <div className="empty-state">

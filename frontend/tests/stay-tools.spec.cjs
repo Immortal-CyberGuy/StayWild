@@ -124,6 +124,26 @@ test("host and guest use the same live calendar, guide, conversation and shortli
     await gp.getByRole("button", { name: "Reserve this stay" }).click();
     await gp.getByRole("link", { name: "Open reservation" }).click();
     await expect(gp.getByText("Turn at the oak")).toBeVisible();
+    await gp.getByLabel("Arriving from").fill("15:00");
+    await gp.getByLabel("Arriving by").fill("17:00");
+    await gp.getByRole("button", { name: "Share arrival window" }).click();
+    await expect(
+      gp.getByText("Expected arrival 15:00–17:00 IST"),
+    ).toBeVisible();
+    const calendarPage = hp.url();
+    await hp.goto("/hosting");
+    await hp.getByRole("link", { name: "Arrivals and departures" }).click();
+    await hp.getByLabel("Board date").fill("2099-05-03");
+    await expect(hp.getByText("15:00–17:00 IST")).toBeVisible();
+    await hp.getByRole("button", { name: "Mark ready", exact: true }).click();
+    await expect(
+      hp.getByText("Ready for check-in", { exact: true }),
+    ).toBeVisible();
+    await gp.getByRole("button", { name: "Refresh reservation" }).click();
+    await expect(
+      gp.getByText("Your host marked this stay ready for check-in."),
+    ).toBeVisible();
+    await hp.goto(calendarPage);
     const download = gp.waitForEvent("download");
     await gp.getByRole("button", { name: "Download offline guide" }).click();
     const file = await download;
@@ -199,6 +219,35 @@ test("host and guest use the same live calendar, guide, conversation and shortli
     await expect(
       outsider.locator(".compare-column").filter({ hasText: "Valley Cottage" }),
     ).toContainText("3,600");
+    await gp.getByRole("button", { name: "Start a group poll" }).click();
+    await expect(
+      gp.getByRole("heading", { name: "Group votes" }),
+    ).toBeVisible();
+    const pollUrl = gp.url();
+    await outsider.goto(pollUrl);
+    await expect(
+      outsider.getByRole("link", { name: "Sign in to vote" }),
+    ).toBeVisible();
+    await gp.getByRole("button", { name: "Vote for Hill Cabin" }).click();
+    await expect(
+      gp.getByRole("button", { name: "Vote for Hill Cabin" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await hp.goto(pollUrl);
+    await hp.getByRole("button", { name: "Vote for Valley Cottage" }).click();
+    await expect(hp.getByText("2 votes · Tied for first")).toBeVisible();
+    await hp.getByRole("button", { name: "Vote for Hill Cabin" }).click();
+    await expect(hp.getByText("2 votes · Hill Cabin leads")).toBeVisible();
+    await gp.getByRole("button", { name: "Close poll" }).click();
+    await gp.getByRole("button", { name: "Confirm close" }).click();
+    await expect(
+      gp.getByRole("heading", { name: "Final results" }),
+    ).toBeVisible();
+    await outsider.reload();
+    await expect(outsider.getByText("2 votes · Hill Cabin wins")).toBeVisible();
+    await gp.goto("/wishlists");
+    await expect(
+      gp.getByRole("link", { name: "Hill Cabin or Valley Cottage" }),
+    ).toBeVisible();
     expect(errors).toEqual([]);
   } finally {
     await Promise.all(contexts.map((c) => c.close()));
