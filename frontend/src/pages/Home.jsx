@@ -8,6 +8,14 @@ import {
   readPlan,
   todayInIndia,
 } from "../utils/stayDates";
+import {
+  FactFilters,
+  matchesFacts,
+  filterFields,
+} from "../components/StayFacts";
+import AvailableDates from "../components/AvailableDates";
+import { useNavigate } from "react-router-dom";
+import { planQuery } from "../utils/stayDates";
 import API from "../api";
 import Icon from "../components/Icon";
 import PropertyCard from "../components/PropertyCard";
@@ -23,7 +31,10 @@ export default function Home() {
     cap = params.get("maxPrice") || "";
   const { startDate, endDate, guests } = plan;
   const [draft, setDraft] = useState({ q, ...plan });
-  const [filters, setFilters] = useState(Boolean(cap));
+  const navigate = useNavigate();
+  const activeFilters =
+    Number(Boolean(cap)) + filterFields.filter(([k]) => params.has(k)).length;
+  const [filters, setFilters] = useState(activeFilters > 0);
   const [limit, setLimit] = useState(8);
   const [availability, setAvailability] = useState(null);
   const [retry, setRetry] = useState(0);
@@ -97,6 +108,14 @@ export default function Home() {
         ? availability.list || []
         : []
       : properties;
+  const matchesSearch = (p) =>
+    matchesFacts(p, params) &&
+    (category === "All stays" || p.propertyType === category) &&
+    (!cap || p.pricePerNight <= Number(cap)) &&
+    (p.maxGuests || 2) >= guests &&
+    (p.title + " " + locationLabel(p.location))
+      .toLowerCase()
+      .includes(q.trim().toLowerCase());
   const visible = source.filter((p) => {
     const occupied =
       demo &&
@@ -108,16 +127,7 @@ export default function Home() {
           b.startDate < endDate &&
           startDate < b.endDate,
       );
-    return (
-      !occupied &&
-      !invalidDates &&
-      (category === "All stays" || p.propertyType === category) &&
-      (!cap || p.pricePerNight <= Number(cap)) &&
-      (p.maxGuests || 2) >= guests &&
-      (p.title + " " + locationLabel(p.location))
-        .toLowerCase()
-        .includes(q.trim().toLowerCase())
-    );
+    return !occupied && !invalidDates && matchesSearch(p);
   });
   if (sort === "low") visible.sort((a, b) => a.pricePerNight - b.pricePerNight);
   if (sort === "high")
@@ -238,7 +248,8 @@ export default function Home() {
               aria-controls="stay-filters"
               onClick={() => setFilters(!filters)}
             >
-              <Icon name="sliders" size={18} /> Filters{cap ? " (1)" : ""}
+              <Icon name="sliders" size={18} /> Filters
+              {activeFilters ? " (" + activeFilters + ")" : ""}
             </button>
           </div>
           <div className="type-chips" aria-label="Type of stay">
@@ -268,6 +279,7 @@ export default function Home() {
                   onChange={(e) => update({ maxPrice: e.target.value }, true)}
                 />
               </label>
+              <FactFilters params={params} update={update} />
               <button className="text-button" onClick={reset}>
                 Reset all filters
               </button>
@@ -358,6 +370,29 @@ export default function Home() {
                   : "No stays match this search."}
               </h3>
               <p>Try another destination, date range or budget.</p>
+              {nights > 0 &&
+                !invalidDates &&
+                properties
+                  .filter(matchesSearch)
+                  .slice(0, 3)
+                  .map((p) => (
+                    <div className="search-alternative" key={p._id}>
+                      <strong>{p.title}</strong>
+                      <AvailableDates
+                        property={p}
+                        plan={plan}
+                        demo={demo}
+                        trips={localTrips}
+                        onPick={(dates) =>
+                          navigate(
+                            "/properties/" +
+                              p._id +
+                              planQuery({ ...plan, ...dates }),
+                          )
+                        }
+                      />
+                    </div>
+                  ))}
               <button className="button outline" onClick={reset}>
                 Clear search
               </button>

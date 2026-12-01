@@ -8,6 +8,7 @@ const {
   todayInIndia,
   parseDate,
 } = require("../utils/bookingDates");
+const { publicListing, overlap } = require("../utils/availability");
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 exports.createProperty = async (req, res, next) => {
   const images = [];
@@ -94,6 +95,7 @@ exports.getProperties = async (req, res, next) => {
         return res
           .status(400)
           .json({ message: "Choose a valid check-in and a later checkout." });
+      filter.blocks = { $not: { $elemMatch: overlap(dates.start, dates.end) } };
       filter._id = {
         $nin: await Booking.distinct("property", {
           status: { $ne: "cancelled" },
@@ -101,6 +103,30 @@ exports.getProperties = async (req, res, next) => {
           endDate: { $gt: dates.start },
         }),
       };
+    }
+    for (const key of ["stepFree", "petsAllowed", "powerBackup"]) {
+      const v = req.query[key];
+      if (v !== undefined) {
+        if (!["true", "false", "1", "0"].includes(v))
+          return res.status(400).json({ message: "Invalid practical filter." });
+        filter["practical." + key] = v === "true" || v === "1";
+      }
+    }
+    for (const key of ["steps", "parkingWalkMeters", "wifiMbps"]) {
+      const v = req.query[key];
+      if (v !== undefined) {
+        if (
+          typeof v !== "string" ||
+          !v.trim() ||
+          !Number.isFinite(+v) ||
+          +v < 0
+        )
+          return res.status(400).json({ message: "Invalid practical filter." });
+        filter["practical." + key] = {
+          [key === "wifiMbps" ? "$gte" : "$lte"]: +v,
+          $type: "number",
+        };
+      }
     }
     if (q) {
       if (typeof q !== "string" || q.length > 200)
@@ -137,9 +163,11 @@ exports.getProperties = async (req, res, next) => {
       }
     }
     res.json(
-      await Property.find(filter)
-        .populate("host", "name")
-        .sort({ createdAt: -1 }),
+      (
+        await Property.find(filter)
+          .populate("host", "name")
+          .sort({ createdAt: -1 })
+      ).map(publicListing),
     );
   } catch (err) {
     next(err);
@@ -155,7 +183,7 @@ exports.getPropertyById = async (req, res, next) => {
     }).populate("host", "name");
     if (!property)
       return res.status(404).json({ message: "Property not found" });
-    res.json(property);
+    res.json(publicListing(property));
   } catch (err) {
     next(err);
   }

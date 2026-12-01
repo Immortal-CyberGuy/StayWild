@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useStore } from "../store";
 import { money } from "../data";
+import AvailableDates from "./AvailableDates";
 import API from "../api";
 import { getToken } from "../utils/auth";
 import {
@@ -76,6 +77,7 @@ export default function BookingForm({ property: p, demo }) {
       } else {
         await API.post("/bookings", {
           propertyId: p._id,
+          expectedTotal: nights * p.pricePerNight,
           startDate,
           endDate,
           guests,
@@ -180,6 +182,14 @@ export default function BookingForm({ property: p, demo }) {
           </p>
         </div>
       )}
+      <AvailableDates
+        key={error}
+        property={p}
+        plan={{ startDate, endDate, guests }}
+        demo={demo}
+        trips={localTrips}
+        onPick={change}
+      />
       {error && (
         <p className="form-error" role="alert">
           {error}

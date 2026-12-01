@@ -157,6 +157,35 @@ const raw = [
     "Off the beaten path",
   ],
 ];
+const sampleFacts = {
+  "pine-house": {
+    steps: 4,
+    parkingWalkMeters: 50,
+    petsAllowed: true,
+    wifiMbps: 50,
+    beds: 2,
+    bedrooms: 2,
+    powerBackup: true,
+    stepFree: false,
+  },
+  "ocean-house": {
+    steps: 0,
+    stepFree: true,
+    parkingWalkMeters: 10,
+    wifiMbps: 100,
+    beds: 3,
+    bedrooms: 3,
+    petsAllowed: true,
+  },
+  "green-retreat": {
+    beds: 1,
+    bedrooms: 1,
+    powerBackup: true,
+    steps: 0,
+    stepFree: true,
+    parkingWalkMeters: 20,
+  },
+};
 export const stays = raw.map(
   ([
     id,
@@ -171,6 +200,7 @@ export const stays = raw.map(
     badge,
   ]) => ({
     _id: id,
+    practical: sampleFacts[id],
     title,
     location: { city, country: "India" },
     pricePerNight,
@@ -212,7 +242,8 @@ export const money = (value) =>
   new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
-    maximumFractionDigits: 0,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
   }).format(value);
 export const locationLabel = (location) =>
   typeof location === "string"

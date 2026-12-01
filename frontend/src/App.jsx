@@ -1,6 +1,10 @@
 import React, { useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { StoreProvider } from "./store";
+import ManageStay from "./pages/ManageStay";
+import Reservation from "./pages/Reservation";
+import Compare from "./pages/Compare";
+import "./workspace.css";
 import Home from "./pages/Home";
 import PropertyDetail from "./pages/PropertyDetail";
 import Dashboard from "./pages/Dashboard";
@@ -57,6 +61,9 @@ export default function App() {
           <Route path="/properties/:id" element={<PropertyDetail />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/trips" element={<Dashboard />} />
+          <Route path="/hosting/:id" element={<ManageStay />} />
+          <Route path="/trips/:id" element={<Reservation />} />
+          <Route path="/compare" element={<Compare />} />
           <Route path="/hosting" element={<Hosting />} />
           <Route path="/create-property" element={<CreateProperty />} />
           <Route path="/wishlists" element={<Wishlist />} />

@@ -2,7 +2,9 @@ const mongoose = require("mongoose");
 const Booking = require("../models/Booking");
 const Property = require("../models/Property");
 const { withPropertyInventory, problem } = require("../utils/inventory");
-const { bookingDates, todayInIndia } = require("../utils/bookingDates");
+const { bookingDates } = require("../utils/bookingDates");
+const { ensureOpen } = require("../utils/availability");
+const { scheduleMail } = require("../utils/mailer");
 exports.createBooking = async (req, res, next) => {
   try {
     const { propertyId, startDate, endDate, guests = 1 } = req.body;
@@ -28,17 +30,17 @@ exports.createBooking = async (req, res, next) => {
             400,
             "Choose a guest count within this stay’s capacity.",
           );
-        const overlaps = await Booking.exists({
-          property: propertyId,
-          status: { $ne: "cancelled" },
-          startDate: { $lt: dates.end },
-          endDate: { $gt: dates.start },
-        }).session(session);
-        if (overlaps)
+        if (String(property.host) === String(req.user._id))
+          throw problem(400, "You cannot book your own listing.");
+        if (
+          req.body.expectedTotal != null &&
+          req.body.expectedTotal !== dates.nights * property.pricePerNight
+        )
           throw problem(
             409,
-            "These dates have just been booked. Choose another date range.",
+            "The nightly rate changed. Reload this stay to review the new total.",
           );
+        await ensureOpen(property, dates, session);
         const [record] = await Booking.create(
           [
             {
@@ -52,6 +54,7 @@ exports.createBooking = async (req, res, next) => {
           ],
           { session },
         );
+        await scheduleMail(record, property, "confirmation", session);
         return record;
       },
     );
@@ -64,7 +67,10 @@ exports.getUserBookings = async (req, res, next) => {
   try {
     res.json(
       await Booking.find({ guest: req.user._id })
-        .populate("property")
+        .populate(
+          "property",
+          "-arrival -blocks -location.address -location.coordinates",
+        )
         .sort({ startDate: 1 }),
     );
   } catch (err) {
@@ -94,24 +100,7 @@ exports.getPropertyBookings = async (req, res, next) => {
 };
 exports.cancelBooking = async (req, res, next) => {
   try {
-    if (!mongoose.isValidObjectId(req.params.id))
-      return res.status(400).json({ message: "Invalid booking ID" });
-    const booking = await Booking.findOne({
-      _id: req.params.id,
-      guest: req.user._id,
-    });
-    if (!booking) return res.status(404).json({ message: "Booking not found" });
-    if (booking.status === "cancelled") return res.json(booking);
-    if (booking.startDate.toISOString().slice(0, 10) <= todayInIndia())
-      return res
-        .status(400)
-        .json({
-          message:
-            "Cancellation closes at the start of check-in day (India time).",
-        });
-    booking.status = "cancelled";
-    await booking.save();
-    res.json(booking);
+    res.json(await require("./stayTools").cancel(req));
   } catch (err) {
     next(err);
   }

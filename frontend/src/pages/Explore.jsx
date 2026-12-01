@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { useStore, readLocal } from "../store";
 import { stays, destinations, photo, locationLabel, money } from "../data";
 import PropertyCard from "../components/PropertyCard";
+import { ShortlistPicker } from "./Compare";
 import API from "../api";
 import Icon from "../components/Icon";
 export function Wishlist() {
@@ -42,6 +43,7 @@ export function Wishlist() {
     <div className="content page">
       <h1>Your wishlist</h1>
       <p className="page-intro">Stays saved on this device.</p>
+      <ShortlistPicker list={list} />
       {list.length > 0 && (
         <div className="stay-grid">
           {list.map((p) => (
@@ -403,7 +405,7 @@ const faqs = [
   ],
   [
     "How do wishlists work?",
-    "Tap the heart on a property card or stay page. Open Your wishlist to see your saved places. Wishlists are stored on the current device.",
+    "Tap the heart on a property card or stay page. Open Your wishlist to see your saved places. Choose up to three saved stays to compare them, then copy the shortlist link to share your dates and selections.",
   ],
   [
     "How do I become a host?",
@@ -625,6 +627,15 @@ export function Legal({ terms = false }) {
               details, password hash, and reservations are stored in the
               configured MongoDB database. Uploaded listing images are sent to
               the configured Cloudinary account.
+            </p>
+            <h2>Trip details and sharing</h2>
+            <p>
+              Reservation messages are visible to the guest and host. Reviews
+              appear publicly with the guest’s first name. A shared shortlist
+              link includes the selected listings, dates and party size. An
+              arrival guide you download stays on your device. When reservation
+              email is enabled, the mail provider receives the recipient address
+              and reservation details.
             </p>
             <h2>External images</h2>
             <p>

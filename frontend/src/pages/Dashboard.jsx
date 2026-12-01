@@ -121,6 +121,11 @@ export default function Dashboard() {
                 </p>
               </div>
               <div className="trip-actions">
+                {!b.demo && (
+                  <Link className="button" to={"/trips/" + b._id}>
+                    Open reservation
+                  </Link>
+                )}
                 {b.property && !b.property.retiredAt && (
                   <Link
                     className="button outline"

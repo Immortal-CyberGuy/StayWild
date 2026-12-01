@@ -72,6 +72,11 @@ function HostListing({ property: p, onRemove }) {
       </div>
       <div className="host-controls">
         {!p.retiredAt && (
+          <Link className="button" to={"/hosting/" + p._id}>
+            Manage listing &amp; calendar
+          </Link>
+        )}
+        {!p.retiredAt && (
           <button
             className="button outline"
             disabled={busy}
@@ -118,7 +123,12 @@ function HostListing({ property: p, onRemove }) {
             <ul>
               {bookings.map((b) => (
                 <li key={b._id}>
-                  <strong>{b.guest?.name || "Guest"}</strong>
+                  <Link className="text-link" to={"/trips/" + b._id}>
+                    {b.guest?.name || "Guest"} ·{" "}
+                    {b.change?.status === "pending"
+                      ? "Review change request"
+                      : "Open reservation"}
+                  </Link>
                   <span>
                     {displayDate(b.startDate)} – {displayDate(b.endDate)}
                   </span>

@@ -16,6 +16,20 @@ const bookingSchema = new mongoose.Schema({
     enum: ["confirmed", "cancelled"],
     default: "confirmed",
   },
+  change: new mongoose.Schema({
+    startDate: Date,
+    endDate: Date,
+    guests: Number,
+    totalPrice: Number,
+    status: {
+      type: String,
+      enum: ["pending", "accepted", "declined", "withdrawn"],
+    },
+  }),
+  review: new mongoose.Schema(
+    { rating: Number, text: String, createdAt: Date },
+    { _id: false },
+  ),
   createdAt: { type: Date, default: Date.now },
 });
 

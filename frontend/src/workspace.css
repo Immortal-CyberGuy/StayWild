@@ -1,0 +1,272 @@
+.work-page {
+  max-width: 900px;
+}
+.work-page > h1,
+.content.page > h1 {
+  margin-top: 12px;
+}
+.work-page > small {
+  display: block;
+  margin: 0 0 20px;
+  color: var(--muted);
+}
+.workspace-form,
+.work-panel {
+  display: grid;
+  gap: 18px;
+}
+.work-panel,
+.compare-column,
+.comparison-tools {
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+}
+.work-panel h2 {
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+}
+.field-pair,
+.facts-grid,
+.fact-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.work-actions,
+.agenda-list li,
+.option-row,
+.photo-order li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.workspace-form > .button,
+.work-panel > .button {
+  justify-self: start;
+}
+.facts-grid {
+  margin: 16px 0;
+}
+.facts-grid > div,
+.compare-values > div {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+dt,
+.guest-review small,
+.compare-column small,
+.thread small {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+dd {
+  margin: 4px 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.guest-review {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.guest-review small {
+  margin-left: 12px;
+}
+.guest-review p,
+.thread p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.fact-filters {
+  border: 0;
+  margin: 0;
+  padding: 8px 0;
+}
+.fact-filters legend,
+.choice-list legend {
+  font-weight: 650;
+}
+.fact-filters label:has(input[type="checkbox"]),
+.choice-list label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+}
+.budget-panel:has(.fact-filters) {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(200px, 3fr);
+  align-items: start;
+}
+.budget-panel:has(.fact-filters) > .text-button {
+  justify-self: start;
+}
+.date-options,
+.search-alternative,
+.change-summary {
+  padding: 14px;
+  background: var(--soft);
+  border-radius: 12px;
+  margin: 12px 0;
+}
+.option-row {
+  width: 100%;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 10px 4px;
+  text-align: left;
+  font-size: 0.88rem;
+}
+.option-row strong {
+  color: var(--green);
+}
+.photo-order,
+.agenda-list,
+.thread {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.photo-order img {
+  width: 70px;
+  height: 45px;
+  border-radius: 6px;
+}
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+.month-grid > strong {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.cal-day {
+  display: grid;
+  gap: 2px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+  min-height: 54px;
+}
+.cal-day small {
+  font-size: 0.71rem;
+}
+.cal-day.booked {
+  background: #d7eadb;
+  color: #194634;
+}
+.cal-day.blocked {
+  background: #f3e3d3;
+  color: #603c20;
+}
+.agenda-list li {
+  justify-content: space-between;
+}
+.entrance-photo {
+  max-height: 300px;
+  border-radius: 10px;
+}
+.thread li {
+  justify-self: start;
+  background: var(--soft);
+  max-width: 90%;
+  padding: 10px 14px;
+  border-radius: 12px;
+}
+.thread li.mine {
+  justify-self: end;
+  background: #e6f1e7;
+}
+.thread small {
+  margin-left: 8px;
+}
+.comparison-tools {
+  display: grid;
+  gap: 16px;
+  margin: 20px 0;
+}
+.comparison-tools > .button {
+  justify-self: start;
+}
+.comparison-tools .field-pair {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 16px;
+}
+.compare-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.compare-column > img {
+  width: 100%;
+  height: 160px;
+  border-radius: 10px;
+}
+.compare-column h2 {
+  font-size: 1.3rem;
+}
+.compare-values {
+  margin: 0;
+  flex: 1;
+}
+.compare-picker {
+  margin: 18px 0;
+}
+.compare-picker summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+.choice-list {
+  display: grid;
+  gap: 8px;
+  padding: 12px 0;
+  border: 0;
+}
+.workspace-form p:empty {
+  display: none;
+}
+@media (max-width: 600px) {
+  .field-pair,
+  .fact-filters,
+  .comparison-tools .field-pair,
+  .budget-panel:has(.fact-filters) {
+    grid-template-columns: 1fr;
+  }
+  .cal-day {
+    padding: 4px 2px;
+    min-height: 42px;
+    text-align: center;
+  }
+  .cal-day small {
+    font-size: 0.59rem;
+  }
+  .month-grid {
+    gap: 2px;
+  }
+  .comparison-grid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 8px;
+  }
+  .compare-column {
+    flex: 0 0 76%;
+    scroll-snap-align: start;
+  }
+  .compare-picker {
+    padding: 16px;
+  }
+  .work-actions .button {
+    white-space: normal;
+  }
+}

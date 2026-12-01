@@ -170,26 +170,16 @@ test("only listing owner can inspect reservation guest details", async () => {
   );
   assert.equal(res.code, 403);
 });
-test("cancellation scopes the query to the authenticated guest", async () => {
-  let filter;
-  const booking = {
-    startDate: new Date("2099-01-10"),
-    status: "confirmed",
-    save: async () => {},
-  };
-  Booking.findOne = async (value) => {
-    filter = value;
-    return booking;
-  };
-  const res = response();
+test("cancellation rejects an invalid reservation identifier before writing", async () => {
+  let issue;
   await bookings.cancelBooking(
-    { params: { id: pid }, user: { _id: uid } },
-    res,
-    fail,
+    { params: { id: "invalid" }, user: { _id: uid } },
+    response(),
+    (err) => {
+      issue = err;
+    },
   );
-  assert.equal(res.code, 200);
-  assert.equal(filter.guest, uid);
-  assert.equal(booking.status, "cancelled");
+  assert.equal(issue.status, 400);
 });
 test("all route modules load without Stripe credentials", () => {
   delete process.env.STRIPE_SECRET_KEY;

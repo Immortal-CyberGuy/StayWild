@@ -50,11 +50,15 @@ async function start() {
     require("./models/User").init(),
     require("./models/Property").init(),
     require("./models/Booking").init(),
+    require("./models/Message").init(),
+    require("./models/MailJob").init(),
   ]);
   const port = Number(process.env.PORT || 5000);
   const server = app.listen(port, () =>
     console.log("Staywild API ready on port " + server.address().port),
   );
+  const stopMailer = require("./utils/mailer").startMailer();
+  server.once("close", stopMailer);
   return server;
 }
 if (require.main === module)

@@ -1,5 +1,13 @@
 # Staywild codebase and readiness baseline
 
+## Current feature release
+
+The baseline published at `b7d5e6f` records the repaired reservation product. The subsequent release adds all ten guest and host workflows. The [current feature matrix and startup instructions](README.md) give their entry points, data requirements and provider configuration. The audit and repair record below remain historical.
+
+Host blocks, guest bookings and accepted date changes share the per-listing transaction. Practical details are optional on older listings, and a rate edit preserves existing totals. Private directions are available through an authenticated reservation while the stay is active or upcoming. Messaging and review eligibility are enforced on the server. The guest shortlist works through a shareable URL. SMTP credentials enable queued transactional mail. [Listing API](backend/controllers/listingTools.js) · [Reservation API](backend/controllers/stayTools.js) · [Email worker](backend/utils/mailer.js)
+
+All 24 backend checks passed with a MongoDB 6.0.26 replica set. All four Chromium tests passed, including a mobile guest booking alternative dates, downloading a guide with its photo embedded, exchanging messages with a host, changing dates, writing a review and sharing a shortlist with a signed-out visitor. The production frontend built and the Compose configuration validated. A separate loopback SMTP server accepted a confirmation from the running mail worker. Delivery through a production mail provider and Cloudinary account remains a deployment check. [HTTP integration tests](backend/tests/features.integration.test.js) · [Live browser workflow](frontend/tests/stay-tools.spec.cjs)
+
 ## Repair update, 1 December 2026
 
 The audit below records the **pre-repair snapshot**. Its counts, file line numbers, test results and pending items describe that version. The current implementation and setup are described in the [README](README.md).

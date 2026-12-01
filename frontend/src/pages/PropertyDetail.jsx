@@ -4,6 +4,8 @@ import { useStore } from "../store";
 import { locationLabel, stays } from "../data";
 import { planQuery, readPlan } from "../utils/stayDates";
 import API from "../api";
+import { StayFacts } from "../components/StayFacts";
+import GuestReviews from "../components/GuestReviews";
 import BookingForm from "../components/BookingForm";
 import Icon from "../components/Icon";
 function Gallery({ property: p }) {
@@ -143,6 +145,15 @@ export default function PropertyDetail() {
             </>
           )}
           <hr />
+          <h2>Practical details</h2>
+          <StayFacts property={p} />
+          <hr />
+          {!sample && (
+            <>
+              <GuestReviews id={id} />
+              <hr />
+            </>
+          )}
           <h2>Cancellation</h2>
           <p className="body-copy">
             Cancel from Your trips before the start of your check-in day, India

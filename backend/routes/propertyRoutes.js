@@ -34,6 +34,14 @@ router.post(
 );
 router.get("/", getProperties);
 router.get("/mine", auth, getMyProperties);
+const tools = require("../controllers/listingTools");
+router.get("/:id/manage", auth, tools.manage);
+router.patch("/:id", auth, tools.edit);
+router.get("/:id/calendar", auth, tools.calendar);
+router.post("/:id/blocks", auth, tools.block);
+router.delete("/:id/blocks/:block", auth, tools.unblock);
+router.get("/:id/availability", tools.windows);
+router.get("/:id/reviews", tools.reviews);
 router.get("/:id", getPropertyById);
 router.delete("/:id", auth, deleteProperty);
 module.exports = router;

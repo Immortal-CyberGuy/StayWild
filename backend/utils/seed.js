@@ -11,6 +11,8 @@ const Booking = require("../models/Booking");
         "Seed clears bookings, users and listings. Set ALLOW_DESTRUCTIVE_SEED=true only for a disposable development database.",
       );
     await connectDB(process.env.MONGODB_URI || process.env.MONGO_URI);
+    await require("../models/MailJob").deleteMany();
+    await require("../models/Message").deleteMany();
     await Booking.deleteMany();
     await User.deleteMany();
     await Property.deleteMany();
