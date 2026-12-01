@@ -1,0 +1,13 @@
+Staywild sample and editorial photography
+
+These illustrative stock photographs are provided under the Unsplash License.
+https://unsplash.com/license
+
+The Manali guide shows Solang Valley photographed by Aditya Chache.
+https://unsplash.com/photos/C-hgW2kXt2c
+
+The Munnar sample stay uses Mukil Menon's photograph of a home in Old Devikulam, Kerala.
+https://unsplash.com/photos/TFcPU-BSOik
+
+Each WebP filename retains its original Unsplash image ID. The source of each
+photo is available at https://images.unsplash.com/ followed by that ID.
